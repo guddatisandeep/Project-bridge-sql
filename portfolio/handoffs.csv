@@ -1,0 +1,4 @@
+Title,Asset,Owner,Priority,Status,NextAction
+Verify pressure reading,Pump A,Day shift,High,Open,Compare gauge with logged reading
+Reconcile parts bin,Pump B,Night shift,Normal,In progress,Count spare seals
+Update work order,Pump C,Day shift,Normal,Closed,Record completed service
