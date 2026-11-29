@@ -4,6 +4,23 @@ An **offline, explainable Python and SQLite support-ticket triage demo** using s
 
 **Status: working MVP, not a deployed enterprise AI agent.** The classifier is a simple multinomial Naive Bayes model trained on 30 hand-written examples. Knowledge retrieval is keyword overlap (not RAG with embeddings or an LLM). It does not call external AI APIs, execute fixes, read real employee data, or integrate with ServiceNow. All troubleshooting guidance requires a human technician's approval. Do not input real user credentials or confidential incident data.
 
+## For recruiters — 30-second project overview
+
+**Problem:** Helpdesk teams need consistent first-pass ticket categorization, safe escalation, and visible workload metrics.
+
+**Solution:** A runnable, offline Python command-line demo that takes a fictional support request, predicts one of five issue categories, matches a relevant local troubleshooting article, assigns priority, stores the result in SQLite, and summarizes ticket counts.
+
+**Skills demonstrated:** Python, SQLite/SQL, basic supervised machine learning (multinomial Naive Bayes), data validation, knowledge-base matching, safety-first workflow design, troubleshooting documentation, unit testing, and CI configuration.
+
+**Review the evidence:**
+- [Application code](app.py) — ticket classification, priority guardrails, SQLite persistence, and reporting.
+- [Six unit tests](tests/test_app.py) — classification, safety escalation, invalid input, idempotent import, and persistence.
+- [Sample support tickets](sample_tickets.csv) — 10 synthetic scenarios for a repeatable demo.
+- [Training data](training.json) — 30 fictional labeled examples; [knowledge articles](knowledge.json) — five curated examples.
+- [GitHub Actions workflow](../.github/workflows/helpdesk-tests.yml) — automated test and demo commands configured; check the Actions tab for actual run status.
+
+**Important boundaries:** This is a portfolio prototype, not a live helpdesk integration, a production AI agent, or an LLM/RAG system. It uses no customer data, does not automatically repair systems, and requires technician review before troubleshooting action.
+
 ## Use case
 
 A helpdesk receives a message such as *"Office Wi-Fi connection drops during meetings."* The tool predicts a ticket category, finds a matching approved-style knowledge article, assigns a safety-based priority, recommends non-destructive checks, records the ticket in SQLite, and reports ticket counts and high-priority backlog.
@@ -49,7 +66,7 @@ The `demo` import is idempotent: rerunning it does not duplicate its 10 fictiona
 - Synthetic, small, manually authored data; **no measured real-world performance**. The probability output may be overconfident.
 - Retrieval is lexical and provides one local article, not an LLM-generated answer; it has not been independently evaluated for safety or accuracy.
 - Escalation keywords are illustrative, not an exhaustive safety system. An authorized technician must verify each decision.
-- Next upgrades: independent labeled test set and F1/precision/recall evaluation; actual ticket state updates; curated runbooks with citation links; optional authenticated API/RAG integration; reporting dashboard; continuous integration.
+- Next upgrades: independent labeled test set and F1/precision/recall evaluation; actual ticket state updates; curated runbooks with citation links; optional authenticated API/RAG integration; reporting dashboard; expand CI coverage (workflow configuration is included).
 
 ## Interview / resume wording
 
