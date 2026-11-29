@@ -1,0 +1,11 @@
+ticket_key,description
+TKT-101,Office wifi connection drops during team meetings
+TKT-102,Employee unable to login after password change and MFA prompts fail
+TKT-103,Printer offline with several jobs stuck in print queue
+TKT-104,Workstation battery not charging and dock display flickers
+TKT-105,Outlook application crashes on launch after update
+TKT-106,Entire office internet is down and multiple buildings cannot connect
+TKT-107,Swollen battery is producing a burning smell at the workstation
+TKT-108,Suspicious login alert may indicate unauthorized access
+TKT-109,VPN connection error prevents remote access to corporate network
+TKT-110,Computer mouse and keyboard stop responding after docking
