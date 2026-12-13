@@ -13,6 +13,42 @@ This repository contains **multiple separate portfolio project folders** built u
 | **[5. Repeat Repair Analysis](portfolio/repeat-repairs.sql)** | SQL, window functions, service operations | Query example identifying repeat service faults within 30 days |
 | **[6. Employee Database — SQL Basics](creat-employees/table.sql)** | SQL, tables, inserts, queries | Original beginner SQL exercise |
 
+## How the projects work
+
+| Project | Implementation and example |
+| --- | --- |
+| Helpdesk | Python classifies a ticket from its text, retrieves local guidance and records the case in SQLite. A technician reviews the suggested action. |
+| Sensor Analytics | Python validates CSV records and stores results in SQLite. A reading of 50 PSI exceeds the sample range. A missing reading fails validation. |
+| Shift Handoff | Python tracks ownership and status in SQLite. Closing a task requires notes. SharePoint setup is documented separately. |
+| SupportLens | Python compares rule-based scores against sample ratings for 12 scenarios. Continuous integration (CI) checks the evaluation code. |
+| Repeat Repair | SQL uses `LAG` to compare service dates for the same asset and fault, then filters for repeat visits within 30 days. |
+
+## Boomi and SQL walkthrough
+
+**Design exercise.** The SQL below runs independently in SQLite. The proposed Boomi integration has not been deployed or tested in Boomi.
+
+1. Read ticket records through a source connector. Map `Case Number` to `ticket_id`, `Assigned Group` to `team` and `State` to `status`.
+2. Route missing IDs to an error log. Use a database connector to insert or update each valid ticket by its unique ID so retries do not inflate the counts.
+3. Run this standalone SQL example on four fictional records to count open tickets by team.
+
+```sql
+WITH tickets(ticket_id, team, status) AS (
+  VALUES (101, 'Network', 'Open'), (102, 'Desktop', 'Closed'),
+         (103, 'Network', 'Open'), (104, 'Desktop', 'Open')
+)
+SELECT team, COUNT(*) AS open_tickets
+FROM tickets
+WHERE status = 'Open'
+GROUP BY team
+ORDER BY team;
+```
+
+Expected result after excluding the closed ticket is **Desktop 1, Network 2**.
+
+### Cloud and CI/CD options
+
+A future Helpdesk web service could run on Microsoft Azure or Amazon Web Services (AWS). A CI pipeline would run tests on changes. Continuous delivery (CD) could package a passing version for approval before release. Cloud hosting and automated deployment are proposed extensions.
+
 ## Additional starter examples
 - [Earlier sensor CSV-to-SQLite pipeline](portfolio/sensor-pipeline.py)
 - [Microsoft Lists / SharePoint handoff setup instructions](portfolio/handoffs.md) — instructions only, not a deployed integration
