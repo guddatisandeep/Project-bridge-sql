@@ -12,6 +12,7 @@ This repository contains **multiple separate portfolio project folders** built u
 | **[4. SupportLens — AI Response Quality Lab](ai-response-quality-lab/)** | Python, scoring rubrics, safety gates, unit tests, CI | Synthetic evaluation of helpdesk-style AI answers; not a trained model |
 | **[5. Repeat Repair Analysis](portfolio/repeat-repairs.sql)** | SQL, window functions, service operations | Query example identifying repeat service faults within 30 days |
 | **[6. Employee Database — SQL Basics](creat-employees/table.sql)** | SQL, tables, inserts, queries | Original beginner SQL exercise |
+| **[7. Microsoft 365 and Intune Support Lab](portfolio/intune-support/)** | SQLite, device compliance, Microsoft Entra sign-in troubleshooting | Offline simulation with five fictional tickets |
 
 ## How the projects work
 
