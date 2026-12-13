@@ -4,6 +4,19 @@ An **offline, explainable Python and SQLite support-ticket triage demo** using s
 
 **Status: working MVP, not a deployed enterprise AI agent.** The classifier is a simple multinomial Naive Bayes model trained on 30 hand-written examples. Knowledge retrieval is keyword overlap (not RAG with embeddings or an LLM). It does not call external AI APIs, execute fixes, read real employee data, or integrate with ServiceNow. All troubleshooting guidance requires a human technician's approval. Do not input real user credentials or confidential incident data.
 
+## Tech stack
+
+| Technology | Role in the demo |
+| --- | --- |
+| Python 3.10+ | [Command-line app](app.py) for triage and reporting |
+| Machine learning | Multinomial Naive Bayes predicts the issue category from ticket text |
+| SQL and SQLite | Store cases locally and query operational metrics |
+| Testing | [Unit tests](tests/test_app.py) cover classification, escalation and database behavior |
+
+**Example workflow** — A technician enters a VPN issue. The app estimates a category, checks escalation rules, suggests matching guidance and records the case for review.
+
+**Possible extensions** — [Boomi field mapping and SQL reporting](../README.md#boomi-and-sql-walkthrough), Azure or AWS hosting and a CI/CD release pipeline are design options for this offline demo.
+
 ## For recruiters — 30-second project overview
 
 **Problem:** Helpdesk teams need consistent first-pass ticket categorization, safe escalation, and visible workload metrics.
