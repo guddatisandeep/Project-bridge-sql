@@ -1,0 +1,84 @@
+-- Radiology Operations Analytics — Power BI DAX measures
+-- Import data/synthetic_exams.csv as a table named Exams.
+-- In Power Query, set scheduled_at, completed_at and report_finalized_at
+-- to Date/Time. Missing values must remain NULL/blank.
+-- Create each named measure separately in Power BI Desktop.
+
+-- Scheduled Exams
+Scheduled Exams = COUNTROWS(Exams)
+
+-- Completed Exams
+Completed Exams =
+    CALCULATE(
+        COUNTROWS(Exams),
+        Exams[status] = "Completed"
+    )
+
+-- Completion Rate
+Completion Rate =
+    DIVIDE([Completed Exams], [Scheduled Exams])
+
+-- Cancelled Exams
+Cancelled Exams =
+    CALCULATE(
+        COUNTROWS(Exams),
+        Exams[status] = "Cancelled"
+    )
+
+-- No Shows
+No Shows =
+    CALCULATE(
+        COUNTROWS(Exams),
+        Exams[status] = "No Show"
+    )
+
+-- Finalized Reports
+Finalized Reports =
+    COUNTROWS(
+        FILTER(
+            Exams,
+            Exams[status] = "Completed"
+            && NOT ISBLANK(Exams[report_finalized_at])
+        )
+    )
+
+-- Pending Reports
+Pending Reports =
+    COUNTROWS(
+        FILTER(
+            Exams,
+            Exams[status] = "Completed"
+            && ISBLANK(Exams[report_finalized_at])
+        )
+    )
+
+-- Avg Report Turnaround Hours
+Avg Report Turnaround Hours =
+    AVERAGEX(
+        FILTER(
+            Exams,
+            Exams[status] = "Completed"
+            && NOT ISBLANK(Exams[completed_at])
+            && NOT ISBLANK(Exams[report_finalized_at])
+        ),
+        (Exams[report_finalized_at] - Exams[completed_at]) * 24
+    )
+
+-- Turnaround Hours (optional calculated column)
+-- Useful for an exam-level table; unlike the measure, this is a column.
+Turnaround Hours =
+    IF(
+        Exams[status] = "Completed"
+        && NOT ISBLANK(Exams[completed_at])
+        && NOT ISBLANK(Exams[report_finalized_at]),
+        (Exams[report_finalized_at] - Exams[completed_at]) * 24,
+        BLANK()
+    )
+
+-- Scheduled Date (optional calculated column)
+Scheduled Date =
+    DATE(
+        YEAR(Exams[scheduled_at]),
+        MONTH(Exams[scheduled_at]),
+        DAY(Exams[scheduled_at])
+    )
