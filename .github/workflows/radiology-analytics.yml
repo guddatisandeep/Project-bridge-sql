@@ -24,7 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run SQL analytics regression tests
-        run: python -m unittest -v test_project.py
+      - name: Run SQL analytics and browser dashboard tests
+        run: python -m unittest -v test_project.py test_browser_dashboard.py
+      - name: Check browser dashboard JavaScript syntax
+        run: |
+          python -c 'from pathlib import Path; p=Path("reports/interactive-dashboard.html"); s=p.read_text(encoding="utf-8"); Path("inline-dashboard.js").write_text(s.rsplit("<script>", 1)[1].split("</script>", 1)[0], encoding="utf-8")'
+          node --check inline-dashboard.js
       - name: Run all six SQL reports
         run: python run_demo.py
