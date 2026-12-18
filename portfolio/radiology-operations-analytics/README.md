@@ -3,11 +3,13 @@
 [![Radiology SQL tests](https://github.com/guddatisandeep/Project-bridge-sql/actions/workflows/radiology-analytics.yml/badge.svg)](https://github.com/guddatisandeep/Project-bridge-sql/actions/workflows/radiology-analytics.yml)
 
 **Project type:** Reproducible, offline SQL reporting demonstration  
-**Tools:** SQLite SQL, Python standard library, CSV, Markdown  
+**Tools:** SQLite SQL, Python standard library, CSV, interactive HTML/JavaScript dashboard, Power BI-ready DAX, Markdown  
 **Dataset:** 22 completely fictional radiology exam events, dated December 1–7, 2026  
 **Scope:** Operational analytics only. No patient data, diagnosis, DICOM images, EHR access, live hospital data, or production Power BI deployment.
 
-**Start here:** [View the sample dashboard](reports/dashboard.md) · [Read the SQL queries](sql/analysis.sql) · [Explore fictional exam data](data/synthetic_exams.csv) · [Run the demo](run_demo.py)
+**Start here:** [View the GitHub dashboard](reports/dashboard.md) · [Open the interactive HTML source](reports/interactive-dashboard.html) · [Power BI build guide](powerbi/BUILD_POWER_BI.md) · [Read SQL](sql/analysis.sql) · [Synthetic CSV](data/synthetic_exams.csv)
+
+**Try the interactive dashboard:** GitHub displays `.html` as source code. Open [`interactive-dashboard.html`](reports/interactive-dashboard.html), choose **Download raw file**, and open the downloaded file in a browser. This standalone demo has filters for modality, status and scheduled date, dynamic KPIs, bars, an exam table, and filtered CSV export. It is **not** a hosted website or a Power BI report.
 
 ## 1. Business problem
 
@@ -32,7 +34,7 @@ In a real healthcare setting, an authorized operational export might originate f
 2. **Data preparation:** `run_demo.py` reads the CSV and maps empty timestamps to SQL NULL. `sql/schema.sql` defines the SQLite table with a unique exam ID and status/modality rules.
 3. **Storage:** Each exam is stored as one row in the `exams` table. Timestamps track key steps in the exam-to-report workflow.
 4. **SQL analysis:** `sql/analysis.sql` has annotated queries calculating workload, completion rate, cancellation and no-show counts, report turnaround, pending reports, daily volumes, and chronological inconsistencies.
-5. **Presentation and review:** `reports/dashboard.md` displays the sample figures and a simple chart on GitHub. `test_project.py` contains repeatable checks.
+5. **Presentation and review:** `reports/dashboard.md` displays the sample figures and a GitHub-native chart. `reports/interactive-dashboard.html` is a downloadable interactive browser demo with filters and CSV export. `powerbi/BUILD_POWER_BI.md` explains how to recreate the visuals in Power BI Desktop with prepared DAX definitions in `powerbi/measures.dax`. No `.pbix` has been created. `test_project.py` and `test_browser_dashboard.py` provide repeatable checks.
 
 ## 3. Sample operational findings
 
@@ -58,10 +60,10 @@ No external Python packages or database server are required. Use Python 3.9 or n
 ```bash
 cd portfolio/radiology-operations-analytics
 python run_demo.py
-python -m unittest test_project.py
+python -m unittest -v test_project.py test_browser_dashboard.py
 ```
 
-The first command imports the sample CSV into an in-memory SQLite database and prints the SQL query outputs. The second runs checks on record counts, pending finalizations, the average turnaround, and timestamp order.
+The first command imports the sample CSV into an in-memory SQLite database and prints the SQL query outputs. The second runs checks on SQL calculations, chronology, and whether the interactive dashboard embeds the same CSV rows. GitHub Actions also checks the browser script's syntax using Node.
 
 ## 5. Project files
 
@@ -72,7 +74,11 @@ The first command imports the sample CSV into an in-memory SQLite database and p
 | [sql/analysis.sql](sql/analysis.sql) | Six annotated SQL operational reports |
 | [run_demo.py](run_demo.py) | Imports data and executes SQL queries |
 | [test_project.py](test_project.py) | Python regression tests |
-| [reports/dashboard.md](reports/dashboard.md) | Publicly viewable sample reporting dashboard |
+| [reports/dashboard.md](reports/dashboard.md) | Publicly viewable static GitHub dashboard |
+| [reports/interactive-dashboard.html](reports/interactive-dashboard.html) | Downloadable interactive browser dashboard with filters, KPIs and CSV export |
+| [powerbi/BUILD_POWER_BI.md](powerbi/BUILD_POWER_BI.md) | Step-by-step Power BI Desktop import and chart-building guide |
+| [powerbi/measures.dax](powerbi/measures.dax) | Power BI-ready DAX measures and calculated columns (paste one definition at a time) |
+| [test_browser_dashboard.py](test_browser_dashboard.py) | Verifies embedded HTML data agrees with the synthetic CSV and SQL metrics |
 
 ## 6. Interview walkthrough (about 60 seconds)
 
@@ -80,9 +86,9 @@ The first command imports the sample CSV into an in-memory SQLite database and p
 
 ## 7. Next improvements — not yet implemented
 
-- Build a Microsoft Power BI dashboard with slicers, trend charts, and drilldowns.
+- Build and save a genuine Microsoft Power BI `.pbix` report using the documented import steps and prepared DAX; this has **not** yet been done.
 - Split the single table into appointment, examination, and reporting tables and document the relationships.
 - Add turnaround-time percentiles and more data quality checks.
 - Expand the fictional dataset to support month-over-month trends.
 
-**Portfolio integrity:** This is an educational SQL analytics prototype using invented records, not evidence of employment at a hospital, live production access, clinical certification, or deployed Power BI expertise.
+**Portfolio integrity:** This is an educational SQL analytics prototype with a working standalone browser demo and Power BI-ready definitions. It uses invented records and is not evidence of employment at a hospital, live production access, clinical certification, or a built/deployed Power BI report.
