@@ -1,0 +1,30 @@
+name: Radiology Operations Analytics tests
+
+on:
+  push:
+    paths:
+      - 'portfolio/radiology-operations-analytics/**'
+      - '.github/workflows/radiology-analytics.yml'
+  pull_request:
+    paths:
+      - 'portfolio/radiology-operations-analytics/**'
+      - '.github/workflows/radiology-analytics.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-radiology-analytics:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio/radiology-operations-analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run SQL analytics regression tests
+        run: python -m unittest -v test_project.py
+      - name: Run all six SQL reports
+        run: python run_demo.py
