@@ -10,14 +10,14 @@
 - Reject edits to closed items; no employee or customer data used.
 
 ## Run from repository root
-\`\`\`bash
+```bash
 python portfolio/shift-handoff-operations/handoff.py seed
 python portfolio/shift-handoff-operations/handoff.py pending
 python portfolio/shift-handoff-operations/handoff.py update "Verify pressure reading" --actor "Shift lead" --owner "Night shift"
 python portfolio/shift-handoff-operations/handoff.py update "Verify pressure reading" --actor "Night lead" --status Closed --next-action "Gauge verified, task completed"
 python portfolio/shift-handoff-operations/handoff.py history "Verify pressure reading"
 python -m unittest discover -s portfolio/shift-handoff-operations/tests -v
-\`\`\`
+```
 
 Python 3.10+, standard library only. For the original Microsoft Lists setup concept, see [handoffs.md](../handoffs.md).
 
