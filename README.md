@@ -6,6 +6,7 @@ This repository contains **multiple separate portfolio project folders** built u
 
 | Project | Main skills | Current scope |
 | --- | --- | --- |
+| **[Radiology Operations Analytics — Healthcare SQL](portfolio/radiology-operations-analytics/)** | SQL/SQLite, synthetic CT/MRI/X-ray/ultrasound data, operational KPIs, report turnaround | Tested offline project with [dashboard](portfolio/radiology-operations-analytics/reports/dashboard.md), [architecture](portfolio/radiology-operations-analytics/README.md) and 4 regression tests; not a live hospital system |
 | **[1. Helpdesk Ticket Intelligence](ai-helpdesk-ticket-intelligence/)** | Python, SQL/SQLite, ML classification, ticket escalation, audit events | Functional offline MVP; includes `app.py`, `workflow.py`, synthetic tickets and tests; not a production AI agent or RAG system |
 | **[2. Sensor Analytics & Anomaly Monitor](portfolio/sensor-analytics/)** | Python, SQLite, CSV validation, anomaly reporting | Data quality pipeline with test cases and configurable synthetic pressure thresholds |
 | **[3. Shift Handoff Operations Tracker](portfolio/shift-handoff-operations/)** | Python, SQLite, state transitions, audit trail | Local command-line shift tracker; not connected to live SharePoint |
