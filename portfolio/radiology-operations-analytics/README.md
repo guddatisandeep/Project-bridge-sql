@@ -1,5 +1,7 @@
 # Radiology Operations Analytics — Healthcare SQL Reporting Portfolio
 
+[![Radiology SQL tests](https://github.com/guddatisandeep/Project-bridge-sql/actions/workflows/radiology-analytics.yml/badge.svg)](https://github.com/guddatisandeep/Project-bridge-sql/actions/workflows/radiology-analytics.yml)
+
 **Project type:** Reproducible, offline SQL reporting demonstration  
 **Tools:** SQLite SQL, Python standard library, CSV, Markdown  
 **Dataset:** 22 completely fictional radiology exam events, dated December 1–7, 2026  
