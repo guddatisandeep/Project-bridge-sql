@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive portfolio demo of synthetic radiology operational reporting using SQL-style KPIs.">
+<title>Radiology Operations | Interactive Dashboard Demo</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172738;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0}header{background:#122b42;color:white;padding:24px max(20px,calc((100vw - 1100px)/2))}
+h1{font-size:1.65rem;margin:0 0 8px}header p{margin:0;color:#d0e0f0;line-height:1.45}
+main{max-width:1140px;margin:auto;padding:22px}section{background:white;border:1px solid #dce5ee;border-radius:14px;padding:19px;margin-bottom:18px}
+.note{background:#eaf3fc;border-left:4px solid #1c75bc;padding:12px;border-radius:5px;color:#244763;font-size:.9rem}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:14px}.control{display:flex;flex-direction:column;gap:5px}
+label{font-size:.86rem;font-weight:650}select,input,button{font:inherit;border:1px solid #b8c8d7;border-radius:8px;padding:9px 10px;background:white;color:#172738}
+button{cursor:pointer;background:#155f9c;color:white;border-color:#155f9c}button.secondary{background:white;color:#155f9c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f4be58;outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.metric{border:1px solid #dce5ee;border-radius:10px;padding:16px;background:#f8fafc}
+.metric strong{display:block;font-size:1.85rem;margin:8px 0 0;color:#113e63;font-variant-numeric:tabular-nums}
+.metric span{font-size:.83rem;color:#3d5265}h2{font-size:1.1rem;margin:0 0 14px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:10px;margin:12px 0}
+.track{height:17px;background:#e6edf4;border-radius:10px;overflow:hidden}.fill{height:100%;background:#207ab9;border-radius:10px}
+.bar-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{padding:10px;border-bottom:1px solid #e7edf3;text-align:left;white-space:nowrap}
+th{color:#41586d;background:#f3f7fb}td{font-variant-numeric:tabular-nums}.table-wrap{overflow-x:auto}
+footer{font-size:.85rem;color:#526779;margin:20px 0} .small{font-size:.83rem;color:#53697b}
+@media(max-width:600px){.bar-row{grid-template-columns:67px 1fr 32px}header{padding:20px}main{padding:12px}section{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Radiology Operations Analytics</h1><p>Interactive portfolio dashboard · CT, MRI, X-ray and ultrasound · December 1–7, 2026</p></header>
+<main>
+<p class="note"><strong>Synthetic data only.</strong> This is a standalone browser demonstration of operational reporting. It is not Power BI, a live hospital dashboard, clinical decision support, or connected to patient data.</p>
+<section aria-label="Filters"><h2>Explore the data</h2>
+<div class="controls">
+<div class="control"><label for="modality">Modality</label><select id="modality"><option value="all">All modalities</option><option value="CT">CT</option><option value="MRI">MRI</option><option value="XR">X-ray</option><option value="US">Ultrasound</option></select></div>
+<div class="control"><label for="status">Exam status</label><select id="status"><option value="all">All statuses</option><option>Completed</option><option>Cancelled</option><option>No Show</option></select></div>
+<div class="control"><label for="from">Scheduled from</label><input id="from" type="date" min="2026-12-01" max="2026-12-07" value="2026-12-01"></div>
+<div class="control"><label for="to">Scheduled through</label><input id="to" type="date" min="2026-12-01" max="2026-12-07" value="2026-12-07"></div>
+<button id="reset" type="button" class="secondary">Reset filters</button>
+<button id="export" type="button">Export filtered CSV</button>
+</div>
+<p class="small" id="selection" aria-live="polite"></p>
+</section>
+<section><h2>Operational KPI snapshot</h2><div class="cards" id="cards" aria-live="polite"></div><p class="small">Turnaround = time between exam completion and final report, averaged only across finalized reports; pending reports are excluded, not counted as zero.</p></section>
+<section><h2>Scheduled exams by modality</h2><div id="bars" aria-label="Bar chart by imaging modality"></div></section>
+<section><h2>Exam-level audit table</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Modality</th><th>Status</th><th>Scheduled</th><th>Completed</th><th>Report finalized</th><th>Turnaround (hrs)</th></tr></thead><tbody id="tablebody"></tbody></table></div></section>
+<footer>Created from the 22 fictional events in <code>data/synthetic_exams.csv</code> in the GitHub repository. All charts and numbers recalculate locally when filters change. Open this HTML file in your browser; no external libraries or connection required.</footer>
+</main>
+<script>
+"use strict";
+const EXAMS = [{"id":1,"modality":"CT","scheduled":"2026-12-01 09:00","completed":"2026-12-01 09:25","finalized":"2026-12-01 12:00","status":"Completed"},{"id":2,"modality":"MRI","scheduled":"2026-12-01 10:00","completed":"2026-12-01 11:00","finalized":"2026-12-01 14:30","status":"Completed"},{"id":3,"modality":"XR","scheduled":"2026-12-01 10:30","completed":"2026-12-01 10:45","finalized":"2026-12-01 11:15","status":"Completed"},{"id":4,"modality":"US","scheduled":"2026-12-02 08:00","completed":"2026-12-02 08:40","finalized":"2026-12-02 11:00","status":"Completed"},{"id":5,"modality":"CT","scheduled":"2026-12-02 09:00","completed":"2026-12-02 09:25","finalized":"2026-12-02 13:05","status":"Completed"},{"id":6,"modality":"MRI","scheduled":"2026-12-02 12:00","completed":"","finalized":"","status":"Cancelled"},{"id":7,"modality":"XR","scheduled":"2026-12-03 12:00","completed":"2026-12-03 12:15","finalized":"2026-12-03 13:00","status":"Completed"},{"id":8,"modality":"CT","scheduled":"2026-12-03 14:00","completed":"2026-12-03 14:30","finalized":"2026-12-03 18:00","status":"Completed"},{"id":9,"modality":"US","scheduled":"2026-12-03 16:00","completed":"","finalized":"","status":"No Show"},{"id":10,"modality":"MRI","scheduled":"2026-12-04 09:00","completed":"2026-12-04 10:00","finalized":"2026-12-04 16:00","status":"Completed"},{"id":11,"modality":"XR","scheduled":"2026-12-04 11:00","completed":"2026-12-04 11:20","finalized":"2026-12-04 12:00","status":"Completed"},{"id":12,"modality":"CT","scheduled":"2026-12-04 13:00","completed":"","finalized":"","status":"Cancelled"},{"id":13,"modality":"CT","scheduled":"2026-12-05 08:00","completed":"2026-12-05 08:30","finalized":"2026-12-05 09:00","status":"Completed"},{"id":14,"modality":"US","scheduled":"2026-12-05 10:00","completed":"2026-12-05 10:45","finalized":"2026-12-05 12:00","status":"Completed"},{"id":15,"modality":"MRI","scheduled":"2026-12-05 13:00","completed":"2026-12-05 14:05","finalized":"2026-12-05 16:30","status":"Completed"},{"id":16,"modality":"XR","scheduled":"2026-12-06 15:00","completed":"","finalized":"","status":"No Show"},{"id":17,"modality":"US","scheduled":"2026-12-06 08:30","completed":"2026-12-06 09:00","finalized":"2026-12-06 12:30","status":"Completed"},{"id":18,"modality":"CT","scheduled":"2026-12-06 15:00","completed":"2026-12-06 15:35","finalized":"2026-12-07 01:05","status":"Completed"},{"id":19,"modality":"MRI","scheduled":"2026-12-07 10:00","completed":"2026-12-07 11:10","finalized":"2026-12-07 13:30","status":"Completed"},{"id":20,"modality":"XR","scheduled":"2026-12-07 16:00","completed":"2026-12-07 16:10","finalized":"2026-12-07 16:50","status":"Completed"},{"id":21,"modality":"US","scheduled":"2026-12-07 09:00","completed":"","finalized":"","status":"Cancelled"},{"id":22,"modality":"CT","scheduled":"2026-12-07 16:30","completed":"2026-12-07 17:00","finalized":"","status":"Completed"}];
+const labels = {"CT":"CT","MRI":"MRI","XR":"X-ray","US":"Ultrasound"};
+const colors = {"CT":"#126fb1","MRI":"#217d9e","XR":"#4d7c9a","US":"#8c9fba"};
+const el = id => document.getElementById(id);
+function time(s){return s ? Date.parse(s.replace(" ","T")+"Z"):NaN}
+function turnaround(r){return r.finalized && r.completed ? (time(r.finalized)-time(r.completed))/3600000:null}
+function metrics(rows){
+  const done=rows.filter(r=>r.status==="Completed");
+  const durations=done.map(turnaround).filter(v=>v!==null && Number.isFinite(v));
+  return {scheduled:rows.length,completed:done.length,cancelled:rows.filter(r=>r.status==="Cancelled").length,
+  noshow:rows.filter(r=>r.status==="No Show").length,finalized:durations.length,
+  pending:done.filter(r=>!r.finalized).length,
+  completion:rows.length ? (100*done.length/rows.length).toFixed(1)+"%":"—",
+  avg:durations.length ? (durations.reduce((a,b)=>a+b,0)/durations.length).toFixed(2)+" h":"—"};
+}
+function filtered(){
+ const m=el("modality").value, s=el("status").value, from=el("from").value, to=el("to").value;
+ return EXAMS.filter(r=>(m==="all"||r.modality===m)&&(s==="all"||r.status===s)&&
+ (!from||r.scheduled.slice(0,10)>=from)&&(!to||r.scheduled.slice(0,10)<=to));
+}
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function draw(){
+ const rows=filtered(),k=metrics(rows);
+ const entries=[["Scheduled exams",k.scheduled],["Completed",k.completed],["Completion rate",k.completion],
+ ["Cancellations",k.cancelled],["No-shows",k.noshow],["Finalized reports",k.finalized],
+ ["Pending reports",k.pending],["Avg report turnaround",k.avg]];
+ el("cards").innerHTML=entries.map(e=>'<div class="metric"><span>'+safe(e[0])+'</span><strong>'+safe(e[1])+'</strong></div>').join("");
+ const groups=["CT","MRI","XR","US"].map(mod=>({mod,n:rows.filter(r=>r.modality===mod).length}));
+ const max=Math.max(1,...groups.map(x=>x.n));
+ el("bars").innerHTML=groups.map(x=>'<div class="bar-row"><span>'+safe(labels[x.mod])+'</span><div class="track" role="img" aria-label="'+safe(labels[x.mod]+": "+x.n+" exams")+'"><div class="fill" style="width:'+(x.n/max*100)+'%;background:'+colors[x.mod]+'"></div></div><span>'+x.n+'</span></div>').join("");
+ el("tablebody").innerHTML=rows.map(r=>'<tr><td>'+r.id+'</td><td>'+safe(labels[r.modality])+'</td><td>'+safe(r.status)+'</td><td>'+safe(r.scheduled)+'</td><td>'+safe(r.completed||"—")+'</td><td>'+safe(r.finalized||"—")+'</td><td>'+(turnaround(r)===null?"—":turnaround(r).toFixed(2))+'</td></tr>').join("") || '<tr><td colspan="7">No exams match these filters.</td></tr>';
+ el("selection").textContent=rows.length+" of "+EXAMS.length+" synthetic exams match the current filters.";
+}
+["modality","status","from","to"].forEach(id=>el(id).addEventListener("change",draw));
+el("reset").addEventListener("click",()=>{el("modality").value="all";el("status").value="all";el("from").value="2026-12-01";el("to").value="2026-12-07";draw()});
+el("export").addEventListener("click",()=>{
+ const headers=["exam_id","modality","scheduled_at","completed_at","report_finalized_at","status","report_turnaround_hours"];
+ const lines=[headers.join(",")].concat(filtered().map(r=>[r.id,r.modality,r.scheduled,r.completed,r.finalized,r.status,turnaround(r)===null?"":turnaround(r).toFixed(4)].join(",")));
+ const url=URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="radiology_filtered_exams.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+const baseline=metrics(EXAMS);
+if(baseline.scheduled!==22||baseline.completed!==17||baseline.finalized!==16||baseline.avg!=="2.73 h") throw new Error("Baseline data does not match SQL dashboard");
+draw();
+</script>
+</body>
+</html>
